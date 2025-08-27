@@ -1,0 +1,360 @@
+<!DOCTYPE html><html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>WhatsApp‑style Chat (Pure HTML/CSS/JS)</title>
+  <style>
+    :root{
+      --bg: #0b141a;
+      --panel: #111b21;
+      --panel-2: #202c33;
+      --text: #e9edef;
+      --muted: #8696a0;
+      --accent: #00a884; /* WhatsApp-ish green */
+      --sent: #005c4b;
+      --received: #1f2c33;
+      --input-bg: #2a3942;
+      --border: #1e2a30;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; background:var(--bg); color:var(--text); font:14px/1.4 system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, sans-serif;
+    }
+    .app{
+      display:grid; height:100%;
+      grid-template-columns: 360px 1fr; gap:0;
+    }
+    /* Left sidebar */
+    .sidebar{background:var(--panel); border-right:1px solid var(--border); display:flex; flex-direction:column;}
+    .sb-top{padding:12px; border-bottom:1px solid var(--border); display:flex; align-items:center; gap:8px}
+    .avatar{width:36px; height:36px; border-radius:50%; background:#32434a; display:grid; place-items:center; font-weight:700}
+    .search{padding:10px 12px}
+    .search input{width:100%; padding:10px 12px; border-radius:8px; border:1px solid var(--border); background:var(--panel-2); color:var(--text)}
+    .chat-list{overflow:auto}
+    .chat-item{padding:12px; display:grid; grid-template-columns:48px 1fr auto; gap:10px; align-items:center; cursor:pointer; border-bottom:1px solid var(--border)}
+    .chat-item:hover{background:rgba(255,255,255,.03)}
+    .chat-item.active{background:rgba(0,168,132,.15)}
+    .ci-avatar{width:48px; height:48px; border-radius:50%; background:#2a3942; display:grid; place-items:center; font-weight:700}
+    .ci-name{font-weight:600}
+    .ci-last{color:var(--muted); font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+    .ci-meta{display:grid; gap:6px; justify-items:end}
+    .ci-time{font-size:11px; color:var(--muted)}
+    .badge{background:var(--accent); color:white; font-size:11px; padding:2px 6px; border-radius:999px}/* Chat area */
+.chat{
+  background:var(--panel-2); display:grid; grid-template-rows: auto 1fr auto; min-width:0;
+}
+.chat-header{display:flex; align-items:center; gap:10px; padding:10px 16px; border-bottom:1px solid var(--border); background:var(--panel)}
+.ch-avatar{width:40px; height:40px; border-radius:50%; background:#32434a; display:grid; place-items:center; font-weight:700}
+.ch-title{display:flex; flex-direction:column}
+.ch-name{font-weight:700}
+.ch-status{font-size:12px; color:var(--muted)}
+
+.messages{padding:16px 24px; overflow:auto; background:linear-gradient(#0b141a, #0b141a) fixed, url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="340" height="340" viewBox="0 0 340 340"><g fill="%231e2a30" opacity="0.35"><circle cx="20" cy="20" r="2"/><circle cx="120" cy="80" r="2"/><circle cx="300" cy="50" r="2"/><circle cx="260" cy="170" r="2"/><circle cx="40" cy="200" r="2"/><circle cx="180" cy="300" r="2"/></g></svg>'); background-size:340px 340px}
+
+.bubble{max-width:68%; margin:6px 0; padding:8px 10px; border-radius:12px; display:inline-block; position:relative; word-wrap:break-word}
+.bubble .meta{display:flex; gap:6px; justify-content:flex-end; align-items:center; color:#c8d2d8; font-size:11px; margin-top:4px}
+.sent{background:var(--sent); margin-left:auto; border-top-right-radius:4px}
+.received{background:var(--received); margin-right:auto; border-top-left-radius:4px}
+.tick{width:16px; height:12px; display:inline-block}
+.tick svg{width:16px; height:12px; vertical-align:middle}
+
+/* Message composer */
+.composer{display:flex; align-items:center; gap:8px; padding:10px; background:var(--panel); border-top:1px solid var(--border)}
+.tool{width:36px; height:36px; border-radius:999px; border:none; background:var(--input-bg); color:var(--text); display:grid; place-items:center; cursor:pointer}
+.input{flex:1; display:flex; align-items:center; background:var(--input-bg); border-radius:20px; padding:8px 12px}
+.input input{flex:1; border:none; background:transparent; color:var(--text); outline:none}
+.send{width:40px; height:40px; border-radius:999px; border:none; background:var(--accent); color:#002b22; font-weight:800; cursor:pointer}
+
+/* Typing indicator */
+.typing{display:none; align-items:center; gap:6px; padding:6px 16px; color:var(--muted); font-size:13px}
+.dot{width:6px; height:6px; border-radius:50%; background:var(--muted); opacity:.6; animation:bounce 1.2s infinite}
+.dot:nth-child(2){animation-delay:.2s}
+.dot:nth-child(3){animation-delay:.4s}
+@keyframes bounce{0%,80%,100%{transform:translateY(0)}40%{transform:translateY(-4px)}}
+
+/* Mobile */
+@media (max-width: 900px){
+  .app{grid-template-columns:1fr}
+  .sidebar{display:none}
+  .chat.show{display:grid}
+}
+.topbar{display:none}
+@media (max-width: 900px){
+  .topbar{display:flex; align-items:center; gap:8px; padding:10px 12px; background:var(--panel); border-bottom:1px solid var(--border)}
+  .back{appearance:none; border:none; background:var(--input-bg); color:var(--text); border-radius:8px; padding:8px 10px}
+}
+
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sb-top">
+        <div class="avatar">VH</div>
+        <div>
+          <div style="font-weight:700">Vishnu</div>
+          <div style="font-size:12px;color:var(--muted)">online</div>
+        </div>
+      </div>
+      <div class="search">
+        <input id="search" type="text" placeholder="Search or start new chat" />
+      </div>
+      <div class="chat-list" id="chatList"></div>
+    </aside><!-- Chat Area -->
+<section class="chat show" id="chatArea">
+  <div class="topbar">
+    <button class="back" id="backBtn">◀ Chats</button>
+    <div style="display:flex;align-items:center;gap:10px">
+      <div class="ch-avatar" id="mbAvatar">AL</div>
+      <div class="ch-title">
+        <div class="ch-name" id="mbName">Arun</div>
+        <div class="ch-status" id="mbStatus">typing…</div>
+      </div>
+    </div>
+  </div>
+  <div class="chat-header">
+    <div class="ch-avatar" id="chAvatar">AL</div>
+    <div class="ch-title">
+      <div class="ch-name" id="chName">Arun</div>
+      <div class="ch-status" id="chStatus">online</div>
+    </div>
+    <div style="margin-left:auto; display:flex; gap:8px; align-items:center">
+      <button class="tool" title="Search in chat" id="chatSearchBtn">🔍</button>
+      <button class="tool" title="More">⋮</button>
+    </div>
+  </div>
+
+  <div class="typing" id="typing">
+    Arun is typing <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+  </div>
+
+  <div class="messages" id="messages"></div>
+
+  <div class="composer">
+    <button class="tool" id="emojiBtn" title="Emoji">😊</button>
+    <button class="tool" id="attachBtn" title="Attach">📎</button>
+    <div class="input">
+      <input id="messageInput" type="text" placeholder="Type a message" />
+    </div>
+    <button class="send" id="sendBtn" title="Send">➤</button>
+  </div>
+</section>
+
+  </div>  <!-- Minimal emoji picker -->  <template id="emojiPicker">
+    <div style="position:absolute; bottom:70px; left:12px; background:var(--panel); border:1px solid var(--border); padding:6px; border-radius:10px; display:grid; grid-template-columns:repeat(8, 1fr); gap:6px; width:300px; max-width:90vw">
+      <button class="tool" data-emoji="😀">😀</button>
+      <button class="tool" data-emoji="😁">😁</button>
+      <button class="tool" data-emoji="😂">😂</button>
+      <button class="tool" data-emoji="🤣">🤣</button>
+      <button class="tool" data-emoji="😊">😊</button>
+      <button class="tool" data-emoji="😉">😉</button>
+      <button class="tool" data-emoji="😍">😍</button>
+      <button class="tool" data-emoji="😎">😎</button>
+      <button class="tool" data-emoji="😭">😭</button>
+      <button class="tool" data-emoji="👍">👍</button>
+      <button class="tool" data-emoji="🙏">🙏</button>
+      <button class="tool" data-emoji="🔥">🔥</button>
+      <button class="tool" data-emoji="🎉">🎉</button>
+      <button class="tool" data-emoji="✨">✨</button>
+      <button class="tool" data-emoji="❤️">❤️</button>
+      <button class="tool" data-emoji="👌">👌</button>
+    </div>
+  </template>  <script>
+    // ------- Demo data (local) ---------
+    const chats = [
+      {
+        id: 'arun', name: 'Arun', initials: 'AL', status: 'online',
+        messages: [
+          {from:'them', text:'Hey Vishnu! All set for the project?', time: '09:20', read:true},
+          {from:'me', text:'Yes! UI is almost done 🙌', time: '09:21', read:true},
+          {from:'them', text:'Great. Send me the build when ready.', time: '09:22', read:false},
+        ]
+      },
+      {
+        id: 'divya', name: 'Divya', initials: 'DS', status: 'last seen today at 08:10',
+        messages: [
+          {from:'me', text:'Happy Birthday, Divya! 🎉', time:'07:00', read:true},
+          {from:'them', text:'Thank you!! 🥳', time:'07:05', read:true},
+        ]
+      },
+      {
+        id: 'group', name: 'Team Build 🔧', initials: 'TB', status: '3 participants',
+        messages: [
+          {from:'them', text:'Standup in 5 minutes', time:'10:12', read:false},
+        ]
+      }
+    ];
+
+    let activeChat = chats[0];
+
+    // ------- Utilities ---------
+    const $ = (sel, el=document) => el.querySelector(sel);
+    const $$ = (sel, el=document) => Array.from(el.querySelectorAll(sel));
+
+    function tickIcon(read){
+      // Double tick (read true = colored, false = muted)
+      const stroke = read ? '#53bdeb' : '#93a6ae';
+      return `
+        <span class="tick" aria-label="${read?'Read':'Delivered'}">
+          <svg viewBox="0 0 20 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M6.5 8.5L1.5 13L0 11.5L6.5 5L11 9.5L9.5 11L6.5 8.5Z" stroke="${stroke}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M12 8.5L17 13L18.5 11.5L12 5L9 8" stroke="${stroke}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>`;
+    }
+
+    function timeNow(){
+      const d = new Date();
+      return d.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+    }
+
+    // ------- Render chat list ---------
+    const chatListEl = $('#chatList');
+    function renderChatList(filter=''){
+      chatListEl.innerHTML = '';
+      chats
+        .filter(c => c.name.toLowerCase().includes(filter.toLowerCase()))
+        .forEach((c,i)=>{
+          const last = c.messages[c.messages.length-1];
+          const item = document.createElement('div');
+          item.className = 'chat-item' + (c===activeChat ? ' active' : '');
+          item.dataset.id = c.id;
+          item.innerHTML = `
+            <div class="ci-avatar">${c.initials}</div>
+            <div>
+              <div class="ci-name">${c.name}</div>
+              <div class="ci-last">${last ? (last.from==='me'?'You: ':'') + last.text : ''}</div>
+            </div>
+            <div class="ci-meta">
+              <div class="ci-time">${last? last.time: ''}</div>
+              ${last && last.from==='them' && !last.read ? '<span class="badge">1</span>':''}
+            </div>
+          `;
+          item.addEventListener('click',()=>selectChat(c.id));
+          chatListEl.appendChild(item);
+        });
+    }
+
+    // ------- Render messages ---------
+    const messagesEl = $('#messages');
+    const typingEl = $('#typing');
+    function renderMessages(){
+      $('#chName').textContent = activeChat.name;
+      $('#chStatus').textContent = activeChat.status;
+      $('#chAvatar').textContent = activeChat.initials;
+      $('#mbName').textContent = activeChat.name;
+      $('#mbStatus').textContent = activeChat.status;
+      $('#mbAvatar').textContent = activeChat.initials;
+
+      messagesEl.innerHTML = '';
+      activeChat.messages.forEach(m=>{
+        const div = document.createElement('div');
+        div.className = 'bubble ' + (m.from==='me'?'sent':'received');
+        div.innerHTML = `
+          <div>${m.text}</div>
+          <div class="meta">${m.from==='me'? tickIcon(m.read): ''}<span>${m.time}</span></div>
+        `;
+        messagesEl.appendChild(div);
+      });
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    function selectChat(id){
+      activeChat = chats.find(c=>c.id===id) || chats[0];
+      $$('.chat-item').forEach(el=>el.classList.toggle('active', el.dataset.id===id));
+      renderMessages();
+      if (window.innerWidth <= 900){
+        // hide sidebar on mobile
+        $('#sidebar').style.display = 'none';
+        $('#chatArea').classList.add('show');
+      }
+    }
+
+    // ------- Sending & fake replies ---------
+    const inputEl = $('#messageInput');
+    const sendBtn = $('#sendBtn');
+
+    function sendMessage(){
+      const text = inputEl.value.trim();
+      if(!text) return;
+      const msg = {from:'me', text, time: timeNow(), read:false};
+      activeChat.messages.push(msg);
+      inputEl.value = '';
+      renderMessages();
+
+      // Fake typing + reply to simulate two-way locally
+      typingEl.style.display = 'flex';
+      setTimeout(()=>{
+        typingEl.style.display = 'none';
+        const reply = {from:'them', text: autoReply(text), time: timeNow(), read:false};
+        activeChat.messages.push(reply);
+        renderMessages();
+        renderChatList($('#search').value);
+      }, 900 + Math.random()*1200);
+
+      renderChatList($('#search').value);
+    }
+
+    function autoReply(userText){
+      const presets = [
+        "Nice!", "Got it.", "On it.", "Let me check…", "👍", "Thanks!", "👌 sure", "😂", "Great idea!", "Will do.", "Call you in 5 min.",
+      ];
+      if(/hello|hi|hey/i.test(userText)) return "Hey there! 👋";
+      if(/ok|okay|k/i.test(userText)) return "Okay!";
+      if(/thanks|thank you/i.test(userText)) return "Anytime 🙂";
+      return presets[Math.floor(Math.random()*presets.length)];
+    }
+
+    sendBtn.addEventListener('click', sendMessage);
+    inputEl.addEventListener('keydown', e=>{
+      if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); sendMessage(); }
+    });
+
+    // Typing indicator (pretend the other side is typing when you type)
+    let typingTimer;
+    inputEl.addEventListener('input', ()=>{
+      clearTimeout(typingTimer);
+      typingEl.style.display = 'flex';
+      typingTimer = setTimeout(()=> typingEl.style.display = 'none', 700);
+    });
+
+    // Search
+    $('#search').addEventListener('input', e=>{
+      renderChatList(e.target.value);
+    });
+
+    // Emoji picker (very lightweight)
+    let pickerOpen = false; let pickerEl;
+    $('#emojiBtn').addEventListener('click', ()=>{
+      if(pickerOpen){ pickerEl.remove(); pickerOpen=false; return; }
+      const tpl = $('#emojiPicker').content.cloneNode(true);
+      pickerEl = tpl.children[0];
+      document.body.appendChild(pickerEl);
+      pickerOpen = true;
+      pickerEl.addEventListener('click', e=>{
+        const btn = e.target.closest('button[data-emoji]');
+        if(!btn) return;
+        inputEl.value += btn.dataset.emoji;
+        inputEl.focus();
+      });
+      document.addEventListener('click', outsideOnce, {once:true});
+      function outsideOnce(ev){ if(!pickerEl.contains(ev.target) && ev.target.id!=='emojiBtn'){ pickerEl.remove(); pickerOpen=false; } }
+    });
+
+    // Attach (demo only)
+    $('#attachBtn').addEventListener('click', ()=>{
+      alert('Attachment picker not implemented in this demo. Hook your file input or uploader here.');
+    });
+
+    // Mobile back button
+    $('#backBtn').addEventListener('click', ()=>{
+      $('#sidebar').style.display = 'flex';
+    });
+
+    // Init
+    renderChatList();
+    renderMessages();
+  </script></body>
+</html>

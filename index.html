@@ -2,132 +2,94 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>WhatsApp‑style Chat (Pure HTML/CSS/JS)</title>
+  <title>WhatsApp‑style Realtime Chat (Single File)</title>
   <style>
     :root{
-      --bg: #0b141a;
-      --panel: #111b21;
-      --panel-2: #202c33;
-      --text: #e9edef;
-      --muted: #8696a0;
-      --accent: #00a884; /* WhatsApp-ish green */
-      --sent: #005c4b;
-      --received: #1f2c33;
-      --input-bg: #2a3942;
-      --border: #1e2a30;
+      --bg: #0b141a; --panel: #111b21; --panel-2:#202c33; --text:#e9edef; --muted:#8696a0; --accent:#00a884; --sent:#005c4b; --received:#1f2c33; --input:#2a3942; --border:#1e2a30;
     }
     *{box-sizing:border-box}
     html,body{height:100%}
-    body{
-      margin:0; background:var(--bg); color:var(--text); font:14px/1.4 system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, sans-serif;
-    }
-    .app{
-      display:grid; height:100%;
-      grid-template-columns: 360px 1fr; gap:0;
-    }
-    /* Left sidebar */
-    .sidebar{background:var(--panel); border-right:1px solid var(--border); display:flex; flex-direction:column;}
-    .sb-top{padding:12px; border-bottom:1px solid var(--border); display:flex; align-items:center; gap:8px}
-    .avatar{width:36px; height:36px; border-radius:50%; background:#32434a; display:grid; place-items:center; font-weight:700}
+    body{margin:0;background:var(--bg);color:var(--text);font:14px/1.4 system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,sans-serif}
+    .app{max-width:920px;height:100%;margin:0 auto;display:grid;grid-template-columns:320px 1fr}
+    @media (max-width: 900px){.app{grid-template-columns:1fr}}
+    /* Sidebar */
+    .sidebar{background:var(--panel);border-right:1px solid var(--border);display:flex;flex-direction:column}
+    .sb-top{padding:12px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+    .avatar{width:36px;height:36px;border-radius:50%;background:#32434a;display:grid;place-items:center;font-weight:700}
     .search{padding:10px 12px}
-    .search input{width:100%; padding:10px 12px; border-radius:8px; border:1px solid var(--border); background:var(--panel-2); color:var(--text)}
+    .search input{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--border);background:var(--panel-2);color:var(--text)}
     .chat-list{overflow:auto}
-    .chat-item{padding:12px; display:grid; grid-template-columns:48px 1fr auto; gap:10px; align-items:center; cursor:pointer; border-bottom:1px solid var(--border)}
-    .chat-item:hover{background:rgba(255,255,255,.03)}
-    .chat-item.active{background:rgba(0,168,132,.15)}
-    .ci-avatar{width:48px; height:48px; border-radius:50%; background:#2a3942; display:grid; place-items:center; font-weight:700}
-    .ci-name{font-weight:600}
-    .ci-last{color:var(--muted); font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
-    .ci-meta{display:grid; gap:6px; justify-items:end}
-    .ci-time{font-size:11px; color:var(--muted)}
-    .badge{background:var(--accent); color:white; font-size:11px; padding:2px 6px; border-radius:999px}/* Chat area */
-.chat{
-  background:var(--panel-2); display:grid; grid-template-rows: auto 1fr auto; min-width:0;
-}
-.chat-header{display:flex; align-items:center; gap:10px; padding:10px 16px; border-bottom:1px solid var(--border); background:var(--panel)}
-.ch-avatar{width:40px; height:40px; border-radius:50%; background:#32434a; display:grid; place-items:center; font-weight:700}
-.ch-title{display:flex; flex-direction:column}
+    .chat-item{padding:12px 12px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border)}
+    .chat-item .ci-avatar{width:44px;height:44px;border-radius:50%;background:#2a3942;display:grid;place-items:center;font-weight:700}
+    .chat-item .ci-body{flex:1}
+    .chat-item .ci-name{font-weight:700}
+    .chat-item .ci-last{font-size:12px;color:var(--muted)}/* Chat */
+.chat{background:var(--panel-2);display:grid;grid-template-rows:auto 1fr auto;min-width:0}
+.chat-header{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--border);background:var(--panel)}
+.ch-avatar{width:40px;height:40px;border-radius:50%;background:#32434a;display:grid;place-items:center;font-weight:700}
+.ch-title{display:flex;flex-direction:column}
 .ch-name{font-weight:700}
-.ch-status{font-size:12px; color:var(--muted)}
+.ch-status{font-size:12px;color:var(--muted)}
 
-.messages{padding:16px 24px; overflow:auto; background:linear-gradient(#0b141a, #0b141a) fixed, url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="340" height="340" viewBox="0 0 340 340"><g fill="%231e2a30" opacity="0.35"><circle cx="20" cy="20" r="2"/><circle cx="120" cy="80" r="2"/><circle cx="300" cy="50" r="2"/><circle cx="260" cy="170" r="2"/><circle cx="40" cy="200" r="2"/><circle cx="180" cy="300" r="2"/></g></svg>'); background-size:340px 340px}
+.messages{padding:16px 24px;overflow:auto;background:linear-gradient(#0b141a,#0b141a) fixed}
+.bubble{max-width:68%;margin:6px 0;padding:8px 10px;border-radius:12px;display:inline-block;position:relative;word-wrap:break-word}
+.bubble .meta{display:flex;gap:6px;justify-content:flex-end;align-items:center;color:#c8d2d8;font-size:11px;margin-top:4px}
+.sent{background:var(--sent);margin-left:auto;border-top-right-radius:4px}
+.received{background:var(--received);margin-right:auto;border-top-left-radius:4px}
 
-.bubble{max-width:68%; margin:6px 0; padding:8px 10px; border-radius:12px; display:inline-block; position:relative; word-wrap:break-word}
-.bubble .meta{display:flex; gap:6px; justify-content:flex-end; align-items:center; color:#c8d2d8; font-size:11px; margin-top:4px}
-.sent{background:var(--sent); margin-left:auto; border-top-right-radius:4px}
-.received{background:var(--received); margin-right:auto; border-top-left-radius:4px}
-.tick{width:16px; height:12px; display:inline-block}
-.tick svg{width:16px; height:12px; vertical-align:middle}
+.composer{display:flex;align-items:center;gap:8px;padding:10px;background:var(--panel);border-top:1px solid var(--border)}
+.tool{width:36px;height:36px;border-radius:999px;border:none;background:var(--input);color:var(--text);display:grid;place-items:center;cursor:pointer}
+.input{flex:1;display:flex;align-items:center;background:var(--input);border-radius:20px;padding:8px 12px}
+.input input{flex:1;border:none;background:transparent;color:var(--text);outline:none}
+.send{width:40px;height:40px;border-radius:999px;border:none;background:var(--accent);color:#002b22;font-weight:800;cursor:pointer}
 
-/* Message composer */
-.composer{display:flex; align-items:center; gap:8px; padding:10px; background:var(--panel); border-top:1px solid var(--border)}
-.tool{width:36px; height:36px; border-radius:999px; border:none; background:var(--input-bg); color:var(--text); display:grid; place-items:center; cursor:pointer}
-.input{flex:1; display:flex; align-items:center; background:var(--input-bg); border-radius:20px; padding:8px 12px}
-.input input{flex:1; border:none; background:transparent; color:var(--text); outline:none}
-.send{width:40px; height:40px; border-radius:999px; border:none; background:var(--accent); color:#002b22; font-weight:800; cursor:pointer}
-
-/* Typing indicator */
-.typing{display:none; align-items:center; gap:6px; padding:6px 16px; color:var(--muted); font-size:13px}
-.dot{width:6px; height:6px; border-radius:50%; background:var(--muted); opacity:.6; animation:bounce 1.2s infinite}
-.dot:nth-child(2){animation-delay:.2s}
-.dot:nth-child(3){animation-delay:.4s}
-@keyframes bounce{0%,80%,100%{transform:translateY(0)}40%{transform:translateY(-4px)}}
-
-/* Mobile */
-@media (max-width: 900px){
-  .app{grid-template-columns:1fr}
-  .sidebar{display:none}
-  .chat.show{display:grid}
-}
-.topbar{display:none}
-@media (max-width: 900px){
-  .topbar{display:flex; align-items:center; gap:8px; padding:10px 12px; background:var(--panel); border-bottom:1px solid var(--border)}
-  .back{appearance:none; border:none; background:var(--input-bg); color:var(--text); border-radius:8px; padding:8px 10px}
-}
+/* Login overlay */
+.overlay{position:fixed;inset:0;background:#000a;display:flex;justify-content:center;align-items:center}
+.box{background:var(--panel);padding:20px;border-radius:12px;min-width:280px}
+.box h2{margin:0 0 10px 0}
+.box input{width:100%;padding:10px;border:none;border-radius:8px;background:var(--panel-2);color:var(--text)}
+.box button{margin-top:10px;width:100%;border:none;padding:10px;background:var(--accent);color:#002b22;border-radius:8px;font-weight:700;cursor:pointer}
+.note{font-size:12px;color:var(--muted);margin-top:8px}
 
   </style>
 </head>
 <body>
-  <div class="app">
-    <!-- Sidebar -->
-    <aside class="sidebar" id="sidebar">
+  <!-- Login -->
+  <div id="login" class="overlay">
+    <div class="box">
+      <h2>Enter a username</h2>
+      <input id="username" placeholder="Your name" />
+      <button id="joinBtn">Join Global Chat</button>
+      <div class="note">This demo uses Firebase Firestore. Add your Firebase config in the code (look for <code>// TODO: Firebase config</code>).</div>
+    </div>
+  </div>  <div class="app" style="display:none" id="app">
+    <aside class="sidebar">
       <div class="sb-top">
-        <div class="avatar">VH</div>
+        <div class="avatar" id="meAvatar">ME</div>
         <div>
-          <div style="font-weight:700">Vishnu</div>
-          <div style="font-size:12px;color:var(--muted)">online</div>
+          <div style="font-weight:700" id="meName">You</div>
+          <div style="font-size:12px;color:var(--muted)" id="meStatus">online</div>
         </div>
       </div>
       <div class="search">
-        <input id="search" type="text" placeholder="Search or start new chat" />
+        <input id="search" placeholder="Search messages (client-side)" />
       </div>
-      <div class="chat-list" id="chatList"></div>
-    </aside><!-- Chat Area -->
-<section class="chat show" id="chatArea">
-  <div class="topbar">
-    <button class="back" id="backBtn">◀ Chats</button>
-    <div style="display:flex;align-items:center;gap:10px">
-      <div class="ch-avatar" id="mbAvatar">AL</div>
-      <div class="ch-title">
-        <div class="ch-name" id="mbName">Arun</div>
-        <div class="ch-status" id="mbStatus">typing…</div>
+      <div class="chat-list">
+        <div class="chat-item">
+          <div class="ci-avatar">GC</div>
+          <div class="ci-body">
+            <div class="ci-name">Global Chat</div>
+            <div class="ci-last" id="lastPreview">Say hi 👋</div>
+          </div>
+        </div>
       </div>
-    </div>
-  </div>
+    </aside><section class="chat">
   <div class="chat-header">
-    <div class="ch-avatar" id="chAvatar">AL</div>
+    <div class="ch-avatar">GC</div>
     <div class="ch-title">
-      <div class="ch-name" id="chName">Arun</div>
-      <div class="ch-status" id="chStatus">online</div>
+      <div class="ch-name">Global Chat</div>
+      <div class="ch-status" id="onlineCount">0 online</div>
     </div>
-    <div style="margin-left:auto; display:flex; gap:8px; align-items:center">
-      <button class="tool" title="Search in chat" id="chatSearchBtn">🔍</button>
-      <button class="tool" title="More">⋮</button>
-    </div>
-  </div>
-
-  <div class="typing" id="typing">
-    Arun is typing <span class="dot"></span><span class="dot"></span><span class="dot"></span>
   </div>
 
   <div class="messages" id="messages"></div>
@@ -136,225 +98,163 @@
     <button class="tool" id="emojiBtn" title="Emoji">😊</button>
     <button class="tool" id="attachBtn" title="Attach">📎</button>
     <div class="input">
-      <input id="messageInput" type="text" placeholder="Type a message" />
+      <input id="messageInput" placeholder="Type a message" />
     </div>
-    <button class="send" id="sendBtn" title="Send">➤</button>
+    <button class="send" id="sendBtn">➤</button>
   </div>
 </section>
 
-  </div>  <!-- Minimal emoji picker -->  <template id="emojiPicker">
-    <div style="position:absolute; bottom:70px; left:12px; background:var(--panel); border:1px solid var(--border); padding:6px; border-radius:10px; display:grid; grid-template-columns:repeat(8, 1fr); gap:6px; width:300px; max-width:90vw">
-      <button class="tool" data-emoji="😀">😀</button>
-      <button class="tool" data-emoji="😁">😁</button>
-      <button class="tool" data-emoji="😂">😂</button>
-      <button class="tool" data-emoji="🤣">🤣</button>
-      <button class="tool" data-emoji="😊">😊</button>
-      <button class="tool" data-emoji="😉">😉</button>
-      <button class="tool" data-emoji="😍">😍</button>
-      <button class="tool" data-emoji="😎">😎</button>
-      <button class="tool" data-emoji="😭">😭</button>
-      <button class="tool" data-emoji="👍">👍</button>
-      <button class="tool" data-emoji="🙏">🙏</button>
-      <button class="tool" data-emoji="🔥">🔥</button>
-      <button class="tool" data-emoji="🎉">🎉</button>
-      <button class="tool" data-emoji="✨">✨</button>
-      <button class="tool" data-emoji="❤️">❤️</button>
-      <button class="tool" data-emoji="👌">👌</button>
-    </div>
-  </template>  <script>
-    // ------- Demo data (local) ---------
-    const chats = [
-      {
-        id: 'arun', name: 'Arun', initials: 'AL', status: 'online',
-        messages: [
-          {from:'them', text:'Hey Vishnu! All set for the project?', time: '09:20', read:true},
-          {from:'me', text:'Yes! UI is almost done 🙌', time: '09:21', read:true},
-          {from:'them', text:'Great. Send me the build when ready.', time: '09:22', read:false},
-        ]
-      },
-      {
-        id: 'divya', name: 'Divya', initials: 'DS', status: 'last seen today at 08:10',
-        messages: [
-          {from:'me', text:'Happy Birthday, Divya! 🎉', time:'07:00', read:true},
-          {from:'them', text:'Thank you!! 🥳', time:'07:05', read:true},
-        ]
-      },
-      {
-        id: 'group', name: 'Team Build 🔧', initials: 'TB', status: '3 participants',
-        messages: [
-          {from:'them', text:'Standup in 5 minutes', time:'10:12', read:false},
-        ]
-      }
-    ];
+  </div>  <!-- Firebase SDKs (Compat for simplicity) -->  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>  <script>
+    // ==============================
+    // TODO: Firebase config
+    // Replace with your project's values from Firebase console → Project settings → SDK setup
+    // Tip: Start Firestore in "test mode" while learning.
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_PROJECT_ID.appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+    // ==============================
 
-    let activeChat = chats[0];
+    // Abort early if config not filled to avoid errors on load
+    const isConfigured = Object.values(firebaseConfig).every(v => String(v||'').includes('-') === false && String(v||'').length > 8);
 
-    // ------- Utilities ---------
-    const $ = (sel, el=document) => el.querySelector(sel);
-    const $$ = (sel, el=document) => Array.from(el.querySelectorAll(sel));
-
-    function tickIcon(read){
-      // Double tick (read true = colored, false = muted)
-      const stroke = read ? '#53bdeb' : '#93a6ae';
-      return `
-        <span class="tick" aria-label="${read?'Read':'Delivered'}">
-          <svg viewBox="0 0 20 14" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M6.5 8.5L1.5 13L0 11.5L6.5 5L11 9.5L9.5 11L6.5 8.5Z" stroke="${stroke}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M12 8.5L17 13L18.5 11.5L12 5L9 8" stroke="${stroke}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </span>`;
+    let db; // Firestore reference
+    if(isConfigured){
+      firebase.initializeApp(firebaseConfig);
+      db = firebase.firestore();
     }
+
+    // ------- Simple presence using localStorage + Firestore (optional) -------
+    const presenceCol = () => db.collection('presence');
+    const messagesCol = () => db.collection('messages');
+
+    // UI helpers
+    const $ = (s,el=document)=>el.querySelector(s);
+    const messagesEl = $('#messages');
+    const inputEl = $('#messageInput');
+    const lastPreview = $('#lastPreview');
+
+    const state = { user: null, unsubMessages: null, unsubPresence: null };
 
     function timeNow(){
       const d = new Date();
       return d.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
     }
 
-    // ------- Render chat list ---------
-    const chatListEl = $('#chatList');
-    function renderChatList(filter=''){
-      chatListEl.innerHTML = '';
-      chats
-        .filter(c => c.name.toLowerCase().includes(filter.toLowerCase()))
-        .forEach((c,i)=>{
-          const last = c.messages[c.messages.length-1];
-          const item = document.createElement('div');
-          item.className = 'chat-item' + (c===activeChat ? ' active' : '');
-          item.dataset.id = c.id;
-          item.innerHTML = `
-            <div class="ci-avatar">${c.initials}</div>
-            <div>
-              <div class="ci-name">${c.name}</div>
-              <div class="ci-last">${last ? (last.from==='me'?'You: ':'') + last.text : ''}</div>
-            </div>
-            <div class="ci-meta">
-              <div class="ci-time">${last? last.time: ''}</div>
-              ${last && last.from==='them' && !last.read ? '<span class="badge">1</span>':''}
-            </div>
-          `;
-          item.addEventListener('click',()=>selectChat(c.id));
-          chatListEl.appendChild(item);
-        });
+    function renderMessage(doc, me){
+      const data = doc.data();
+      const mine = data.user === me;
+      const wrap = document.createElement('div');
+      wrap.className = 'bubble ' + (mine ? 'sent' : 'received');
+      wrap.innerHTML = `<div>${escapeHTML(data.text)}</div><div class="meta"><span>${data.user}</span><span>${new Date(data.ts).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}</span></div>`;
+      messagesEl.appendChild(wrap);
     }
 
-    // ------- Render messages ---------
-    const messagesEl = $('#messages');
-    const typingEl = $('#typing');
-    function renderMessages(){
-      $('#chName').textContent = activeChat.name;
-      $('#chStatus').textContent = activeChat.status;
-      $('#chAvatar').textContent = activeChat.initials;
-      $('#mbName').textContent = activeChat.name;
-      $('#mbStatus').textContent = activeChat.status;
-      $('#mbAvatar').textContent = activeChat.initials;
+    function escapeHTML(s){
+      return s.replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#39;'}[m]));
+    }
 
-      messagesEl.innerHTML = '';
-      activeChat.messages.forEach(m=>{
-        const div = document.createElement('div');
-        div.className = 'bubble ' + (m.from==='me'?'sent':'received');
-        div.innerHTML = `
-          <div>${m.text}</div>
-          <div class="meta">${m.from==='me'? tickIcon(m.read): ''}<span>${m.time}</span></div>
-        `;
-        messagesEl.appendChild(div);
+    async function join(user){
+      if(!isConfigured){
+        alert('Please add your Firebase config in the code first.');
+        return;
+      }
+      state.user = user;
+      $('#meName').textContent = user;
+      $('#meAvatar').textContent = user.split(' ').map(p=>p[0]).slice(0,2).join('').toUpperCase();
+      $('#login').style.display = 'none';
+      $('#app').style.display = 'grid';
+
+      // Presence (adds/updates doc with lastSeen)
+      const myDoc = presenceCol().doc(user);
+      await myDoc.set({user, lastSeen: Date.now()}, {merge:true});
+
+      // Listen presence count
+      state.unsubPresence = presenceCol().onSnapshot(snap => {
+        const count = snap.size;
+        $('#onlineCount').textContent = count + ' online';
       });
-      messagesEl.scrollTop = messagesEl.scrollHeight;
+
+      // Periodically update lastSeen
+      setInterval(()=> myDoc.set({lastSeen: Date.now()}, {merge:true}), 30000);
+
+      // Listen to messages (ordered by ts)
+      state.unsubMessages = messagesCol().orderBy('ts','asc').limitToLast(200)
+      .onSnapshot(snap => {
+        messagesEl.innerHTML = '';
+        snap.forEach(doc => renderMessage(doc, user));
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+        const last = snap.docs[snap.docs.length-1];
+        if(last){ lastPreview.textContent = (last.data().user===user? 'You: ' : last.data().user+': ') + last.data().text; }
+      });
     }
 
-    function selectChat(id){
-      activeChat = chats.find(c=>c.id===id) || chats[0];
-      $$('.chat-item').forEach(el=>el.classList.toggle('active', el.dataset.id===id));
-      renderMessages();
-      if (window.innerWidth <= 900){
-        // hide sidebar on mobile
-        $('#sidebar').style.display = 'none';
-        $('#chatArea').classList.add('show');
+    async function send(){
+      const text = inputEl.value.trim();
+      if(!text || !state.user) return;
+      inputEl.value = '';
+      await messagesCol().add({
+        user: state.user,
+        text,
+        ts: Date.now()
+      });
+    }
+
+    // Emoji picker (minimal)
+    let pickerEl;
+    $('#emojiBtn').addEventListener('click', ()=>{
+      if(pickerEl){ pickerEl.remove(); pickerEl = null; return; }
+      pickerEl = document.createElement('div');
+      pickerEl.style.position='absolute';pickerEl.style.bottom='70px';pickerEl.style.left='12px';pickerEl.style.background='var(--panel)';pickerEl.style.border='1px solid var(--border)';pickerEl.style.padding='6px';pickerEl.style.borderRadius='10px';pickerEl.style.display='grid';pickerEl.style.gridTemplateColumns='repeat(8,1fr)';pickerEl.style.gap='6px';pickerEl.style.width='300px';pickerEl.style.maxWidth='90vw';
+      const emojis = ['😀','😁','😂','🤣','😊','😉','😍','😎','😭','👍','🙏','🔥','🎉','✨','❤️','👌'];
+      emojis.forEach(e=>{const b=document.createElement('button');b.className='tool';b.textContent=e;b.addEventListener('click',()=>{inputEl.value+=e;inputEl.focus();});pickerEl.appendChild(b);});
+      document.body.appendChild(pickerEl);
+      document.addEventListener('click', function once(ev){ if(pickerEl && !pickerEl.contains(ev.target) && ev.target.id!=='emojiBtn'){ pickerEl.remove(); pickerEl=null; } }, {once:true});
+    });
+
+    // Attach demo
+    $('#attachBtn').addEventListener('click', ()=> alert('Demo: wire to your uploader or Firebase Storage.'));
+
+    // Send actions
+    $('#sendBtn').addEventListener('click', send);
+    inputEl.addEventListener('keydown', e=>{ if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); send(); }});
+
+    // Search (client-side filter highlight)
+    $('#search').addEventListener('input', e=>{
+      const q = e.target.value.toLowerCase();
+      $$('.bubble', messagesEl).forEach(b=>{
+        b.style.outline = b.textContent.toLowerCase().includes(q) && q ? '1px solid #00a884' : 'none';
+      });
+    });
+
+    // Join button
+    $('#joinBtn').addEventListener('click', ()=>{
+      const name = $('#username').value.trim();
+      if(!name) return; localStorage.setItem('chatName', name); join(name);
+    });
+
+    // Auto-fill from localStorage
+    const saved = localStorage.getItem('chatName');
+    if(saved){ $('#username').value = saved; }
+
+    // Utility for $$ since we used it above
+    function $$(s,el=document){ return Array.from(el.querySelectorAll(s)); }
+  </script>  <!-- Quick Firestore RULES for testing (copy in Firebase console > Rules):
+  rules_version = '2';
+  service cloud.firestore {
+    match /databases/{database}/documents {
+      match /messages/{docId} {
+        allow read, write: if true; // TEST MODE ONLY
+      }
+      match /presence/{docId} {
+        allow read, write: if true; // TEST MODE ONLY
       }
     }
-
-    // ------- Sending & fake replies ---------
-    const inputEl = $('#messageInput');
-    const sendBtn = $('#sendBtn');
-
-    function sendMessage(){
-      const text = inputEl.value.trim();
-      if(!text) return;
-      const msg = {from:'me', text, time: timeNow(), read:false};
-      activeChat.messages.push(msg);
-      inputEl.value = '';
-      renderMessages();
-
-      // Fake typing + reply to simulate two-way locally
-      typingEl.style.display = 'flex';
-      setTimeout(()=>{
-        typingEl.style.display = 'none';
-        const reply = {from:'them', text: autoReply(text), time: timeNow(), read:false};
-        activeChat.messages.push(reply);
-        renderMessages();
-        renderChatList($('#search').value);
-      }, 900 + Math.random()*1200);
-
-      renderChatList($('#search').value);
-    }
-
-    function autoReply(userText){
-      const presets = [
-        "Nice!", "Got it.", "On it.", "Let me check…", "👍", "Thanks!", "👌 sure", "😂", "Great idea!", "Will do.", "Call you in 5 min.",
-      ];
-      if(/hello|hi|hey/i.test(userText)) return "Hey there! 👋";
-      if(/ok|okay|k/i.test(userText)) return "Okay!";
-      if(/thanks|thank you/i.test(userText)) return "Anytime 🙂";
-      return presets[Math.floor(Math.random()*presets.length)];
-    }
-
-    sendBtn.addEventListener('click', sendMessage);
-    inputEl.addEventListener('keydown', e=>{
-      if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); sendMessage(); }
-    });
-
-    // Typing indicator (pretend the other side is typing when you type)
-    let typingTimer;
-    inputEl.addEventListener('input', ()=>{
-      clearTimeout(typingTimer);
-      typingEl.style.display = 'flex';
-      typingTimer = setTimeout(()=> typingEl.style.display = 'none', 700);
-    });
-
-    // Search
-    $('#search').addEventListener('input', e=>{
-      renderChatList(e.target.value);
-    });
-
-    // Emoji picker (very lightweight)
-    let pickerOpen = false; let pickerEl;
-    $('#emojiBtn').addEventListener('click', ()=>{
-      if(pickerOpen){ pickerEl.remove(); pickerOpen=false; return; }
-      const tpl = $('#emojiPicker').content.cloneNode(true);
-      pickerEl = tpl.children[0];
-      document.body.appendChild(pickerEl);
-      pickerOpen = true;
-      pickerEl.addEventListener('click', e=>{
-        const btn = e.target.closest('button[data-emoji]');
-        if(!btn) return;
-        inputEl.value += btn.dataset.emoji;
-        inputEl.focus();
-      });
-      document.addEventListener('click', outsideOnce, {once:true});
-      function outsideOnce(ev){ if(!pickerEl.contains(ev.target) && ev.target.id!=='emojiBtn'){ pickerEl.remove(); pickerOpen=false; } }
-    });
-
-    // Attach (demo only)
-    $('#attachBtn').addEventListener('click', ()=>{
-      alert('Attachment picker not implemented in this demo. Hook your file input or uploader here.');
-    });
-
-    // Mobile back button
-    $('#backBtn').addEventListener('click', ()=>{
-      $('#sidebar').style.display = 'flex';
-    });
-
-    // Init
-    renderChatList();
-    renderMessages();
-  </script></body>
+  }
+  IMPORTANT: Change to proper security rules before real use.
+  --></body>
 </html>
